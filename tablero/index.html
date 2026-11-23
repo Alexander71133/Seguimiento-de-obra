@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f4f6f4">
+  <title>Tablero de obras | Inversora Macroandes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #202923;
+      --muted: #748078;
+      --line: #e5eae5;
+      --paper: #ffffff;
+      --canvas: #f4f6f4;
+      --green: #176b4d;
+      --green-soft: #e8f3ed;
+      --amber: #986412;
+      --amber-soft: #fff4d9;
+      --blue: #326c91;
+      --blue-soft: #eaf3f8;
+      --red: #a04d4d;
+      --red-soft: #faeeee;
+      --shadow: 0 12px 32px rgba(35, 54, 42, .055);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); font-family: "DM Sans", "Segoe UI", sans-serif; font-size: 14px; }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    .app { min-height: 100vh; }
+    .sidebar { position: fixed; inset: 0 auto 0 0; z-index: 2; width: 238px; display: flex; flex-direction: column; padding: 23px 15px 18px; background: #fff; border-right: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 9px 27px; }
+    .brand-logo { width: 34px; height: 44px; flex: 0 0 auto; object-fit: contain; }
+    .brand-name { font: 800 13px "Manrope", sans-serif; letter-spacing: 0; }
+    .brand-sub { margin-top: 2px; color: var(--muted); font-size: 10px; }
+    .nav-label { padding: 7px 10px 9px; color: #9aa49c; font-size: 10px; font-weight: 700; text-transform: uppercase; }
+    .nav-item { display: flex; align-items: center; gap: 11px; min-height: 39px; padding: 0 11px; color: #68736b; border-radius: 6px; text-decoration: none; font-size: 12px; }
+    .nav-item.active { color: var(--green); background: var(--green-soft); font-weight: 700; }
+    .nav-glyph { width: 17px; text-align: center; font-size: 15px; }
+    .nav-count { margin-left: auto; color: #8b968e; font-size: 11px; }
+    .valuation-total-card { margin: 13px 7px 0; padding: 11px; border: 1px solid #dfe8df; border-radius: 6px; background: #f7faf7; }
+    .valuation-total-label { margin: 0; color: #748078; font-size: 10px; font-weight: 600; }
+    .valuation-total-value { display: block; margin-top: 5px; color: var(--green); font: 800 17px "Manrope", sans-serif; white-space: nowrap; }
+    .sidebar-footer { margin-top: auto; border-top: 1px solid var(--line); padding: 15px 10px 0; color: #879189; font-size: 10px; line-height: 1.6; }
+    .main { min-height: 100vh; margin-left: 238px; }
+    .topbar { height: 58px; display: flex; align-items: center; justify-content: space-between; padding: 0 36px; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.8); }
+    .crumb { color: #7b867e; font-size: 11px; }
+    .crumb strong { color: #303b33; font-weight: 600; }
+    .top-right { display: flex; align-items: center; gap: 14px; color: var(--muted); font-size: 11px; }
+    .live-dot { width: 7px; height: 7px; display: inline-block; margin-right: 6px; border-radius: 50%; background: #59a47c; }
+    .avatar { width: 29px; height: 29px; display: grid; place-items: center; border: 1px solid #dce5dd; border-radius: 50%; color: var(--green); background: #edf5ef; font-size: 10px; font-weight: 700; }
+    .content { max-width: 1440px; margin: 0 auto; padding: 31px 36px 46px; }
+    .page-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 24px; }
+    .heading-actions { display: flex; align-items: flex-end; gap: 12px; }
+    .pdf-button { min-height: 34px; padding: 0 12px; border: 1px solid var(--green); border-radius: 5px; color: white; background: var(--green); cursor: pointer; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .pdf-button:hover { background: #12583f; }
+    .eyebrow { margin: 0 0 8px; color: var(--green); font-size: 10px; font-weight: 700; letter-spacing: 0; text-transform: uppercase; }
+    h1 { margin: 0; font: 800 26px/1.2 "Manrope", sans-serif; letter-spacing: 0; }
+    .subtitle { margin: 7px 0 0; color: var(--muted); font-size: 12px; }
+    .updated { color: #7e8981; font-size: 10px; white-space: nowrap; }
+    .stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 21px; }
+    .stat { min-height: 101px; padding: 17px 18px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); box-shadow: 0 2px 8px rgba(35,54,42,.025); }
+    .stat-label { color: #758078; font-size: 11px; font-weight: 600; }
+    .stat-value { margin-top: 10px; font: 800 22px/1 "Manrope", sans-serif; letter-spacing: 0; }
+    .stat-note { margin-top: 7px; color: #8b958e; font-size: 10px; }
+    .stat-mark { float: right; width: 27px; height: 27px; display: grid; place-items: center; border-radius: 6px; color: var(--green); background: var(--green-soft); font-size: 14px; }
+    .board { overflow: hidden; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); box-shadow: var(--shadow); }
+    .valuation-board { margin-top: 21px; }
+    .board-head { min-height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 12px 18px; border-bottom: 1px solid var(--line); }
+    .board-title { display: flex; align-items: center; gap: 9px; font: 700 13px "Manrope", sans-serif; }
+    .board-title::before { width: 3px; height: 18px; content: ""; border-radius: 4px; background: var(--green); }
+    .board-tools { display: flex; align-items: center; gap: 11px; }
+    .search-wrap { position: relative; }
+    .search-icon { position: absolute; top: 50%; left: 11px; color: #8b968e; transform: translateY(-50%); font-size: 15px; }
+    .search { width: 214px; height: 33px; padding: 0 10px 0 32px; border: 1px solid #e2e8e2; border-radius: 5px; outline: none; color: var(--ink); background: #fff; font-size: 11px; }
+    .search:focus { border-color: #82ae95; box-shadow: 0 0 0 3px rgba(23,107,77,.08); }
+    .filter-tabs { display: flex; gap: 2px; padding: 3px; border: 1px solid #edf0ed; border-radius: 5px; background: #f7f8f7; }
+    .filter-button { min-height: 25px; padding: 0 9px; border: 0; border-radius: 3px; color: #79837c; background: transparent; cursor: pointer; font-size: 10px; }
+    .filter-button.active { color: #28523a; background: white; box-shadow: 0 1px 4px rgba(25,45,30,.1); font-weight: 700; }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; min-width: 940px; border-collapse: collapse; text-align: left; }
+    th { height: 38px; padding: 0 11px; border-bottom: 1px solid var(--line); color: #8a958d; background: #fbfcfb; font-size: 9px; font-weight: 700; text-transform: uppercase; white-space: nowrap; }
+    th:first-child, td:first-child { padding-left: 19px; }
+    td { height: 64px; padding: 9px 11px; border-bottom: 1px solid #edf0ed; color: #566159; font-size: 11px; white-space: nowrap; }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr { transition: background .16s ease; }
+    tbody tr:hover { background: #fbfdfb; }
+    .project-cell { width: 29%; min-width: 230px; }
+    .project-link { max-width: 100%; padding: 0; overflow: hidden; border: 0; color: #29372d; background: none; cursor: pointer; text-align: left; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; font-weight: 700; }
+    .project-link:hover { color: var(--green); }
+    .project-folder { overflow: hidden; margin-top: 4px; color: #929b94; text-overflow: ellipsis; font-size: 9px; }
+    .pill { display: inline-flex; align-items: center; min-height: 22px; padding: 0 9px; border-radius: 4px; font-size: 9px; font-weight: 700; }
+    .pill--listo { color: var(--green); background: var(--green-soft); }
+    .pill--curso { color: var(--amber); background: var(--amber-soft); }
+    .pill--estudio { color: #806000; background: #fff1b8; }
+    .pill--detenido { color: var(--red); background: var(--red-soft); }
+    .pill--cronograma { color: var(--blue); background: var(--blue-soft); }
+    .progress-cell { min-width: 112px; }
+    .progress-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #526057; font-size: 10px; }
+    .progress-track { height: 4px; margin-top: 7px; overflow: hidden; border-radius: 4px; background: #edf0ed; }
+    .progress-fill { height: 100%; border-radius: inherit; background: #4a9b70; }
+    .progress-fill.financial { background: #5286a0; }
+    .amount { color: #354139; font-variant-numeric: tabular-nums; }
+    .muted-amount { color: #8a958d; font-variant-numeric: tabular-nums; }
+    .files-button { display: inline-flex; align-items: center; gap: 5px; padding: 5px 7px; border: 1px solid #e5eae5; border-radius: 4px; color: #5e6b62; background: white; cursor: pointer; font-size: 10px; }
+    .files-button:hover { border-color: #b9d2c1; color: var(--green); background: #f8fcf9; }
+    .empty { display: none; padding: 35px 15px; color: var(--muted); text-align: center; }
+    .empty.visible { display: block; }
+    .privacy-note { display: flex; align-items: flex-start; gap: 9px; margin-top: 14px; padding: 11px 14px; border: 1px solid #e7ece7; border-radius: 5px; color: #748078; background: #fafbfa; font-size: 10px; line-height: 1.5; }
+    .privacy-note strong { color: #536058; }
+    .overlay { position: fixed; inset: 0; z-index: 5; visibility: hidden; background: rgba(23,34,27,.28); opacity: 0; transition: opacity .2s ease, visibility .2s; }
+    .overlay.open { visibility: visible; opacity: 1; }
+    .drawer { position: fixed; inset: 0 0 0 auto; z-index: 6; width: min(560px, 100%); overflow-y: auto; padding: 26px 28px 36px; border-left: 1px solid var(--line); background: #fff; box-shadow: -16px 0 45px rgba(28,43,33,.12); transform: translateX(102%); transition: transform .24s ease; }
+    .drawer.open { transform: translateX(0); }
+    body.drawer-open { overflow: hidden; }
+    .drawer-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+    .drawer-kicker { margin: 0 0 8px; color: var(--green); font-size: 10px; font-weight: 700; text-transform: uppercase; }
+    .drawer h2 { margin: 0; font: 800 20px/1.35 "Manrope", sans-serif; letter-spacing: 0; }
+    .close-button { width: 32px; height: 32px; flex: 0 0 32px; border: 1px solid #e5eae5; border-radius: 5px; background: #fff; cursor: pointer; font-size: 18px; }
+    .drawer-status { margin-top: 13px; }
+    .detail-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin: 23px 0; }
+    .detail-stat { padding: 12px; border: 1px solid var(--line); border-radius: 5px; background: #fcfdfc; }
+    .detail-stat span { display: block; color: #7d8980; font-size: 9px; }
+    .detail-stat strong { display: block; margin-top: 7px; color: #303c33; font: 700 13px "Manrope", sans-serif; }
+    .section-title { display: flex; align-items: center; justify-content: space-between; margin: 22px 0 11px; font: 700 12px "Manrope", sans-serif; }
+    .section-count { color: #8b968e; font: 500 10px "DM Sans", sans-serif; }
+    .detail-progress { display: grid; gap: 15px; padding: 15px; border: 1px solid var(--line); border-radius: 5px; }
+    .detail-progress .progress-track { height: 6px; }
+    .file-list { display: grid; gap: 8px; }
+    .file-item { display: flex; align-items: center; gap: 11px; min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 5px; color: #536057; text-decoration: none; }
+    .file-item:hover { border-color: #b7d2c0; background: #fbfdfb; }
+    .file-icon { width: 30px; height: 34px; flex: 0 0 30px; display: grid; place-items: center; border-radius: 4px; color: #a64d4d; background: #faeeee; font-size: 9px; font-weight: 800; }
+    .file-icon.image { color: #457a60; background: #eaf4ed; }
+    .file-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; }
+    .file-open { margin-left: auto; color: #87938a; font-size: 10px; }
+    .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 9px; }
+    .photo { aspect-ratio: 1.25; overflow: hidden; border: 1px solid var(--line); border-radius: 4px; background: #f4f6f4; }
+    .photo img { width: 100%; height: 100%; display: block; object-fit: cover; transition: transform .2s ease; }
+    .photo:hover img { transform: scale(1.04); }
+    .no-files { padding: 18px; border: 1px dashed #dfe6df; border-radius: 5px; color: #849087; text-align: center; font-size: 11px; }
+    @media (max-width: 1000px) {
+      .sidebar { width: 205px; }
+      .main { margin-left: 205px; }
+      .content { padding-right: 22px; padding-left: 22px; }
+      .topbar { padding: 0 22px; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .board-head { align-items: flex-start; flex-direction: column; }
+      .valuation-board-head { align-items: center; flex-direction: row; }
+      .board-tools { width: 100%; justify-content: space-between; }
+    }
+    @media (max-width: 680px) {
+      .sidebar { position: static; width: auto; height: 54px; flex-direction: row; align-items: center; padding: 0 15px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .brand { padding: 0; }
+      .brand-logo { width: 26px; height: 34px; }
+      .sidebar .nav-label, .sidebar .nav-item, .sidebar-footer, .valuation-total-card { display: none; }
+      .main { margin-left: 0; }
+      .topbar { height: 44px; padding: 0 16px; }
+      .top-right { gap: 8px; }
+      .updated { display: none; }
+      .content { padding: 23px 14px 30px; }
+      .page-heading { align-items: flex-start; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+      .heading-actions { align-items: center; flex-wrap: wrap; }
+      h1 { font-size: 22px; }
+      .stats { gap: 8px; margin-bottom: 14px; }
+      .stat { min-height: 91px; padding: 13px; }
+      .stat-value { font-size: 19px; }
+      .board-head { padding: 13px; }
+      .board-tools { align-items: stretch; flex-direction: column; }
+      .search-wrap, .search { width: 100%; }
+      .filter-tabs { align-self: flex-start; }
+      .drawer { padding: 21px 17px 30px; }
+      .detail-grid { gap: 6px; }
+      .detail-stat { padding: 10px 8px; }
+      .detail-stat strong { font-size: 11px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="Navegación principal">
+      <div class="brand">
+        <img class="brand-logo" src="Logo%20Macroandes.png" alt="Logo Inversora Macroandes">
+        <div><div class="brand-name">INVERSORA MACROANDES</div><div class="brand-sub">Gestión de proyectos</div></div>
+      </div>
+      <div class="nav-label">Espacio de trabajo</div>
+      <a class="nav-item" href="#resumen"><span class="nav-glyph" aria-hidden="true">⌂</span>Resumen</a>
+      <a class="nav-item active" href="#proyectos" aria-current="page"><span class="nav-glyph" aria-hidden="true">▦</span>Proyectos <span id="client-name-nav">Cliente</span><span class="nav-count" id="nav-count">0</span></a>
+      <a class="nav-item" href="#valuaciones"><span class="nav-glyph" aria-hidden="true">▤</span>Valuaciones Pendientes</a>
+      <div class="valuation-total-card" role="status" aria-live="polite">
+        <p class="valuation-total-label">Saldo por Valuaciones</p>
+        <strong class="valuation-total-value" id="valuation-total-pending">—</strong>
+      </div>
+      <div class="sidebar-footer">INFORME DE OBRAS<br>Dpto. de Sistemas</div>
+    </aside>
+
+    <div class="main">
+      <div class="topbar">
+        <div class="crumb">Portafolio <span aria-hidden="true">/</span> <strong id="client-name-breadcrumb">Proyectos Cliente</strong></div>
+        <div class="top-right"><span><i class="live-dot" aria-hidden="true"></i>Vista del cliente</span><div class="avatar" aria-label="Inversora Macroandes">IM</div></div>
+      </div>
+
+      <main class="content" id="resumen">
+        <section class="page-heading">
+          <div><p class="eyebrow">Inversora Macroandes · Informe de obras</p><h1 id="client-name-heading">Proyectos Cliente</h1><p class="subtitle">Seguimiento de avance y presupuesto (Actualización de datos: 23/11/2026 09:58).</p></div>
+          <div class="heading-actions"><div class="updated" id="update-date"></div><button class="pdf-button" id="generate-pdf" type="button">Generar resumen de obras en curso PDF</button></div>
+        </section>
+
+        <section class="stats" aria-label="Resumen del portafolio">
+          <article class="stat"><span class="stat-mark" aria-hidden="true">▤</span><div class="stat-label">Presupuesto total</div><div class="stat-value" id="total-budget">—</div><div class="stat-note">Presupuesto aprobado</div></article>
+          <article class="stat"><span class="stat-mark" aria-hidden="true">◷</span><div class="stat-label">Monto total por pagar</div><div class="stat-value" id="total-due">—</div><div class="stat-note">Saldo pendiente del portafolio</div></article>
+          <article class="stat"><span class="stat-mark" aria-hidden="true">↗</span><div class="stat-label">En curso</div><div class="stat-value" id="active-count">—</div><div class="stat-note">Proyectos con trabajos activos</div></article>
+          <article class="stat"><span class="stat-mark" aria-hidden="true">✓</span><div class="stat-label">Listos</div><div class="stat-value" id="ready-count">—</div><div class="stat-note">Proyectos finalizados</div></article>
+          <article class="stat"><span class="stat-mark" aria-hidden="true">⌕</span><div class="stat-label">En estudio</div><div class="stat-value" id="study-count">—</div><div class="stat-note">Proyectos en etapa de estudio</div></article>
+        </section>
+
+        <section class="board" id="proyectos" aria-label="Tablero de proyectos">
+          <div class="board-head">
+            <div class="board-title">Todos los proyectos <span class="nav-count" id="result-count">0</span></div>
+            <div class="board-tools">
+              <div class="filter-tabs" role="group" aria-label="Filtrar por estado">
+                <button class="filter-button active" type="button" data-filter="Todos">Todos</button>
+                <button class="filter-button" type="button" data-filter="En Curso">En curso</button>
+                <button class="filter-button" type="button" data-filter="Listo">Listos</button>
+                <button class="filter-button" type="button" data-filter="En Estudio">En estudio</button>
+              </div>
+              <label class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input class="search" id="search" type="search" placeholder="Buscar un proyecto" aria-label="Buscar un proyecto"></label>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th class="project-cell">Proyecto</th><th>Estado</th><th>Avance físico</th><th>Avance financiero</th><th>Presupuesto</th><th>Desembolsado</th><th>Por pagar</th><th>Cronograma</th><th>Archivos</th></tr></thead>
+              <tbody id="project-rows"></tbody>
+            </table>
+            <div class="empty" id="empty-state">No hay proyectos que coincidan con la búsqueda.</div>
+          </div>
+        </section>
+
+        <section class="board valuation-board" id="valuaciones" aria-label="Valuaciones">
+          <div class="board-head valuation-board-head">
+            <div class="board-title">Valuaciones</div>
+            <button class="pdf-button" type="button" id="generate-valuations-pdf" aria-label="Generar informe PDF de Valuaciones">Generar PDF</button>
+          </div>
+          <div class="table-scroll">
+            <table aria-label="Datos de la hoja Valuaciones">
+              <thead id="valuation-headers"></thead>
+              <tbody id="valuation-rows"></tbody>
+            </table>
+            <div class="empty" id="valuation-empty">No hay información en la hoja Valuaciones.</div>
+          </div>
+        </section>
+
+        <div class="privacy-note"><span aria-hidden="true">ⓘ</span><span><strong>PORTAL DEL CLIENTE:</strong> Bienvenidos a su centro de control en tiempo real, aquí podrán consultar el avance de sus obras.</span></div>
+      </main>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay"></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" aria-hidden="true">
+    <div id="drawer-content"></div>
+  </aside>
+  <script src="./configuracion.js"></script>
+  <script src="./proyectos.js"></script>
+  <script src="./valuaciones.js"></script>
+  <script>
+    const proyectos = window.MACROANDES_PROJECTS || [];
+    const valuaciones = window.MACROANDES_VALUACIONES || { columns: [], rows: [] };
+    const configuracion = window.TABLERO_CONFIG || {};
+    const nombreCliente = typeof configuracion.cliente === 'string' && configuracion.cliente.trim()
+      ? configuracion.cliente.trim()
+      : 'Cliente';
+    const nombrePortafolio = `Proyectos ${nombreCliente}`;
+    const nombrePortafolioHTML = esc(nombrePortafolio);
+    const columnasMonetarias = new Set(['Presupuesto', 'Anticipo', 'Monto Ejecutado', 'Monto Valuación', 'Abono', 'Saldo']);
+    const moneda = new Intl.NumberFormat('es-VE', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 });
+    const porcentajeFmt = new Intl.NumberFormat('es-VE', { maximumFractionDigits: 1 });
+    const porcentajeValuacionFmt = new Intl.NumberFormat('es-VE', { style: 'percent', maximumFractionDigits: 0 });
+    const dolaresValuacionFmt = new Intl.NumberFormat('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const rows = document.getElementById('project-rows');
+    const valuationHeaders = document.getElementById('valuation-headers');
+    const valuationRows = document.getElementById('valuation-rows');
+    const search = document.getElementById('search');
+    const drawer = document.getElementById('drawer');
+    const overlay = document.getElementById('overlay');
+    let filtroActivo = 'Todos';
+
+    function esc(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+    }
+
+    document.title = `${nombrePortafolio} | Inversora Macroandes`;
+    document.getElementById('client-name-nav').textContent = nombreCliente;
+    document.getElementById('client-name-breadcrumb').textContent = nombrePortafolio;
+    document.getElementById('client-name-heading').textContent = nombrePortafolio;
+
+    function dinero(value) { return moneda.format(Number(value) || 0); }
+    function percent(value) { return `${porcentajeFmt.format(Number(value) || 0)}%`; }
+    function statusClass(value) {
+      if (value === 'Listo') return 'pill--listo';
+      if (value === 'En Estudio') return 'pill--estudio';
+      if (value === 'Detenido') return 'pill--detenido';
+      return 'pill--curso';
+    }
+
+    function barra(value, financial = false) {
+      const safeValue = Math.max(0, Math.min(100, Number(value) || 0));
+      return `<div class="progress-cell"><div class="progress-top"><span>${percent(safeValue)}</span></div><div class="progress-track" role="progressbar" aria-valuenow="${safeValue}" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill ${financial ? 'financial' : ''}" style="width:${safeValue}%"></div></div></div>`;
+    }
+
+    function actualizarResumen() {
+      document.getElementById('active-count').textContent = proyectos.filter((item) => item.status === 'En Curso').length;
+      document.getElementById('ready-count').textContent = proyectos.filter((item) => item.status === 'Listo').length;
+      document.getElementById('study-count').textContent = proyectos.filter((item) => item.status === 'En Estudio').length;
+      document.getElementById('nav-count').textContent = proyectos.length;
+      document.getElementById('update-date').textContent = `${proyectos.length} proyectos · Datos del tablero de control`;
+    }
+
+    function proyectosFiltrados() {
+      const consulta = search.value.trim().toLocaleLowerCase('es');
+      return proyectos.filter((item) => {
+        const coincideEstado = filtroActivo === 'Todos' || item.status === filtroActivo;
+        const coincideTexto = !consulta || `${item.name} ${item.folder} ${item.status}`.toLocaleLowerCase('es').includes(consulta);
+        return coincideEstado && coincideTexto;
+      });
+    }
+
+    function formatearValorValuacion(columna, valor) {
+      if (valor === null || valor === undefined || valor === '') return '';
+      if (typeof valor !== 'number') return esc(valor);
+      if (columna === 'Avance') return porcentajeValuacionFmt.format(valor);
+      if (columnasMonetarias.has(columna)) return dinero(valor);
+      return esc(valor);
+    }
+
+    function obtenerFilaTotalSaldoValuaciones() {
+      const proyectoIndex = valuaciones.columns.indexOf('Proyecto');
+      const saldoIndex = valuaciones.columns.indexOf('Saldo');
+      if (proyectoIndex === -1 || saldoIndex === -1) return null;
+
+      return valuaciones.rows.find((fila) => (
+        !fila[proyectoIndex] && typeof fila[saldoIndex] === 'number'
+      )) || null;
+    }
+
+    function obtenerTotalSaldoValuaciones() {
+      const proyectoIndex = valuaciones.columns.indexOf('Proyecto');
+      const saldoIndex = valuaciones.columns.indexOf('Saldo');
+      if (proyectoIndex === -1 || saldoIndex === -1) return null;
+
+      const filaTotal = obtenerFilaTotalSaldoValuaciones();
+      if (filaTotal) return filaTotal[saldoIndex];
+
+      return valuaciones.rows.reduce((total, fila) => {
+        const monto = fila[saldoIndex];
+        return fila[proyectoIndex] && typeof monto === 'number' && Number.isFinite(monto)
+          ? total + monto
+          : total;
+      }, 0);
+    }
+
+    function renderizarValuaciones() {
+      const saldoIndex = valuaciones.columns.indexOf('Saldo');
+      const filaTotal = obtenerFilaTotalSaldoValuaciones();
+      valuationHeaders.innerHTML = `<tr>${valuaciones.columns.map((columna) => `<th scope="col">${esc(columna)}</th>`).join('')}</tr>`;
+      valuationRows.innerHTML = valuaciones.rows.map((fila) => (
+        `<tr>${fila.map((valor, indice) => {
+          const contenido = formatearValorValuacion(valuaciones.columns[indice], valor);
+          const esTotalSaldo = fila === filaTotal && indice === saldoIndex;
+          return `<td>${esTotalSaldo ? `<strong>${contenido}</strong>` : contenido}</td>`;
+        }).join('')}</tr>`
+      )).join('');
+      document.getElementById('valuation-empty').classList.toggle('visible', valuaciones.rows.length === 0);
+      const totalSaldo = obtenerTotalSaldoValuaciones();
+      document.getElementById('valuation-total-pending').textContent = totalSaldo === null
+        ? 'No disponible'
+        : `$ ${dolaresValuacionFmt.format(totalSaldo)}`;
+    }
+
+    function generarPDF() {
+      const enCurso = proyectos.filter((item) => item.status === 'En Curso');
+      const popup = window.open('', '_blank');
+      if (!popup) {
+        window.alert('No se pudo abrir el informe. Permite las ventanas emergentes para generar el PDF.');
+        return;
+      }
+
+      const totales = enCurso.reduce((sum, item) => ({
+        budget: sum.budget + (Number(item.budget) || 0),
+        paid: sum.paid + (Number(item.paid) || 0),
+        due: sum.due + (Number(item.due) || 0)
+      }), { budget: 0, paid: 0, due: 0 });
+      const fecha = new Intl.DateTimeFormat('es-VE', { dateStyle: 'long' }).format(new Date());
+      const maxBudget = Math.max(0, ...enCurso.map((item) => Number(item.budget) || 0));
+      const maxDue = Math.max(0, ...enCurso.map((item) => Number(item.due) || 0));
+      const logoUrl = new URL('./Logo%20Macroandes.png', window.location.href).href;
+      function graficoBarras(title, description, valueKey, formatter, maxValue, colorClass = '') {
+        const barras = enCurso.map((item) => {
+          const value = Math.max(0, Number(item[valueKey]) || 0);
+          const height = maxValue > 0 ? Math.min(100, (value / maxValue) * 100) : 0;
+          return `<div class="chart-bar-item">
+            <strong class="chart-bar-value">${formatter(value)}</strong>
+            <div class="chart-bar-track" aria-hidden="true"><span class="${colorClass}" style="height:${height}%"></span></div>
+            <span class="chart-bar-label">${esc(item.name)}</span>
+          </div>`;
+        }).join('');
+        return `<section class="chart" aria-label="${title}">
+          <div class="chart-heading"><h3>${title}</h3><p>${description}</p></div>
+          ${barras ? `<div class="chart-bars" style="grid-template-columns: repeat(${Math.max(enCurso.length, 1)}, minmax(0, 1fr))">${barras}</div>` : '<p class="empty-chart">Sin obras activas para graficar.</p>'}
+        </section>`;
+      }
+      const reportesObras = enCurso.map((item) => `
+        <article class="project">
+          <div class="project-heading">
+            <div><p class="project-label">Obra activa</p><h2>${esc(item.name)}</h2></div>
+            <span class="status">En Curso</span>
+          </div>
+          <div class="progress">
+            <div><span>Avance físico</span><strong>${percent(item.physical)}</strong></div>
+            <div class="track"><span style="width:${Math.max(0, Math.min(100, Number(item.physical) || 0))}%"></span></div>
+            <p>Porcentaje de ejecución de los trabajos de la obra.</p>
+          </div>
+          <div class="project-metrics">
+            <div><span>Avance financiero</span><strong>${percent(item.financial)}</strong><small>Proporción del presupuesto representada por los desembolsos reportados.</small></div>
+            <div><span>Presupuesto aprobado</span><strong>${dinero(item.budget)}</strong><small>Monto total asignado a esta obra.</small></div>
+            <div><span>Desembolsado</span><strong>${dinero(item.paid)}</strong><small>Monto pagado o desembolsado a la fecha.</small></div>
+            <div><span>Por pagar</span><strong>${dinero(item.due)}</strong><small>Saldo pendiente registrado para la obra.</small></div>
+          </div>
+          <p class="schedule"><span>Cronograma:</span> ${esc(item.schedule)}</p>
+        </article>`).join('');
+
+      popup.document.open();
+      popup.document.write(`<!DOCTYPE html>
+        <html lang="es">
+        <head>
+          <meta charset="UTF-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          <title>Informe de Obras activas - Inversora Macroandes</title>
+          <style>
+            * { box-sizing: border-box; }
+            body { max-width: 800px; margin: 0 auto; color: #202923; font: 16px/1.55 Arial, sans-serif; }
+            .header { display: flex; align-items: center; gap: 18px; margin-bottom: 22px; padding: 0 0 16px; border-bottom: 3px solid #176b4d; }
+            .logo { width: 76px; height: 84px; flex: 0 0 76px; object-fit: contain; }
+            .company { margin: 0 0 9px; color: #176b4d; font-size: 16px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; }
+            h1 { margin: 0; color: #202923; font-size: 32px; line-height: 1.2; }
+            .subtitle { margin: 7px 0 0; color: #59665d; font-size: 15px; }
+            .scope { margin: 0 0 18px; padding: 11px 13px; border-left: 3px solid #176b4d; background: #f1f6f2; color: #405047; }
+            .scope strong { color: #176b4d; }
+            .report-actions { display: flex; justify-content: flex-end; margin-bottom: 16px; }
+            .print-button { padding: 9px 14px; border: 1px solid #176b4d; border-radius: 5px; color: #fff; background: #176b4d; cursor: pointer; font: inherit; font-weight: 700; }
+            h2.section-title { margin: 0 0 10px; color: #2b3830; font-size: 23px; line-height: 1.3; }
+            .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 23px; }
+            .metric { min-height: 83px; padding: 11px 12px; border: 1px solid #dfe6df; border-radius: 5px; }
+            .metric span, .project-metrics span { display: block; color: #445148; font-size: 15px; font-weight: 700; }
+            .metric strong { display: block; margin: 4px 0; color: #176b4d; font-size: 22px; }
+            .metric small, .project-metrics small { display: block; color: #59665d; font-size: 14px; line-height: 1.45; }
+            .chart-report > .section-title { break-after: avoid; page-break-after: avoid; }
+            .charts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: stretch; margin: 0 0 22px; }
+            .chart { min-width: 0; display: flex; flex-direction: column; padding: 11px 12px; border: 1px solid #dfe6df; border-radius: 5px; break-inside: avoid; }
+            .chart-heading { min-height: 94px; margin-bottom: 8px; }
+            .chart h3 { margin: 0; color: #2b3830; font-size: 18px; }
+            .chart-heading p { margin: 3px 0 0; color: #59665d; font-size: 15px; }
+            .chart-bars { flex: 1; display: grid; gap: 8px; align-items: stretch; padding-top: 7px; border-bottom: 1px solid #dfe6df; }
+            .chart-bar-item { min-width: 0; display: grid; grid-template-rows: 48px 105px 48px; justify-items: center; align-content: end; gap: 5px; text-align: center; }
+            .chart-bar-value { width: 100%; height: 48px; display: -webkit-box; overflow: hidden; color: #29372d; font-size: 11px; line-height: 1.25; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+            .chart-bar-track { width: 30px; height: 105px; display: flex; align-items: flex-end; overflow: hidden; background: #edf1ed; }
+            .chart-bar-track span { display: block; width: 100%; min-height: 0; border-left: 20px solid #176b4d; background: #176b4d; }
+            .chart-bar-track span.financial { border-left-color: #5286a0; background: #5286a0; }
+            .chart-bar-track span.due { border-left-color: #bf8650; background: #bf8650; }
+            .chart-bar-label { width: 100%; height: 48px; display: -webkit-box; overflow: hidden; overflow-wrap: anywhere; color: #445148; font-size: 13px; line-height: 1.25; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+            .empty-chart { margin: 0; color: #59665d; font-size: 15px; }
+            @media (max-width: 700px) { .charts { grid-template-columns: 1fr; } }
+            .project { margin-top: 12px; padding: 13px; border: 1px solid #dfe6df; border-radius: 5px; break-inside: avoid; }
+            .project-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding-bottom: 9px; border-bottom: 1px solid #e8ede8; }
+            .project-label { margin: 0 0 3px; color: #59665d; font-size: 14px; font-weight: 700; text-transform: uppercase; }
+            .project h2 { margin: 0; color: #202923; font-size: 19px; line-height: 1.35; }
+            .status { flex: 0 0 auto; padding: 4px 8px; border-radius: 3px; color: #176b4d; background: #e8f3ed; font-size: 14px; font-weight: 700; }
+            .progress { margin: 10px 0; }
+            .progress > div:first-child { display: flex; justify-content: space-between; color: #445148; font-size: 15px; }
+            .progress strong { color: #202923; }
+            .track { height: 5px; margin-top: 4px; overflow: hidden; border-radius: 5px; background: #e8ede8; }
+            .track span { display: block; height: 100%; border-top: 5px solid #4a9b70; background: #4a9b70; }
+            .progress p { margin: 4px 0 0; color: #59665d; font-size: 14px; }
+            .project-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+            .project-metrics > div { padding: 8px; background: #f8faf8; }
+            .project-metrics strong { display: block; margin: 3px 0; color: #29372d; font-size: 17px; }
+            .schedule { margin: 10px 0 0; color: #445148; font-size: 15px; }
+            .schedule span { font-weight: 700; }
+            .empty { padding: 22px; border: 1px dashed #cfd9d0; color: #66736a; text-align: center; }
+            .footer { margin-top: 22px; padding-top: 8px; border-top: 1px solid #dfe6df; color: #59665d; font-size: 14px; }
+            @page { size: portrait; margin: 16mm; }
+            @media print {
+              * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+              body { max-width: none; }
+              .report-actions { display: none; }
+              .chart-bar-track { border-left: 1px solid #9aa69c; }
+              .chart-bar-track span { background: #176b4d !important; }
+              .chart-bar-track span.financial { background: #5286a0 !important; }
+              .chart-bar-track span.due { background: #bf8650 !important; }
+              .track span { border-top-color: #4a9b70; }
+            }
+          </style>
+        </head>
+        <body>
+          <div class="report-actions"><button class="print-button" type="button" onclick="window.print()">Imprimir / Guardar como PDF</button></div>
+          <header class="header">
+            <img class="logo" src="${logoUrl}" alt="Logo de Inversora Macroandes">
+            <div><p class="company">Inversora Macroandes</p>
+              <h1>Informe de Obras activas</h1>
+              <p class="subtitle">${nombrePortafolioHTML} · Fecha de emisión: ${fecha}</p>
+            </div>
+          </header>
+          <p class="scope"><strong>Alcance del informe:</strong> incluye únicamente las obras registradas con estado “En Curso”. Todos los indicadores y montos consolidados corresponden a este grupo, independientemente de los filtros aplicados en el tablero.</p>
+          <h2 class="section-title">Resumen ejecutivo</h2>
+          <section class="summary">
+            <div class="metric"><span>Obras activas</span><strong>${enCurso.length}</strong><small>Cantidad de proyectos cuyo estado actual es “En Curso”.</small></div>
+            <div class="metric"><span>Presupuesto aprobado total</span><strong>${dinero(totales.budget)}</strong><small>Suma de los presupuestos aprobados para las obras activas.</small></div>
+            <div class="metric"><span>Total desembolsado</span><strong>${dinero(totales.paid)}</strong><small>Suma de los pagos o desembolsos registrados para estas obras.</small></div>
+            <div class="metric"><span>Saldo total por pagar</span><strong>${dinero(totales.due)}</strong><small>Suma de los saldos pendientes registrados para estas obras.</small></div>
+          </section>
+          <section class="chart-report">
+            <h2 class="section-title">Indicadores gráficos por obra</h2>
+            <div class="charts" aria-label="Gráficos de indicadores de obras activas">
+              ${graficoBarras('Presupuesto aprobado', 'Comparación del presupuesto aprobado por obra; la barra más alta representa el mayor monto.', 'budget', dinero, maxBudget)}
+              ${graficoBarras('Avance físico', 'Porcentaje de ejecución de los trabajos de cada obra; escala de 0 % a 100 %.', 'physical', percent, 100)}
+              ${graficoBarras('Monto por pagar', 'Comparación del saldo pendiente por obra; la barra más alta representa el mayor monto.', 'due', dinero, maxDue, 'due')}
+            </div>
+          </section>
+          <h2 class="section-title">Detalle de obras activas</h2>
+          ${enCurso.length ? reportesObras : '<p class="empty">No hay obras registradas con estado “En Curso”.</p>'}
+          <footer class="footer">Reporte ejecutivo generado desde el tablero de control de Inversora Macroandes. Los montos reflejan los datos registrados al momento de emisión.</footer>
+        <\/body>
+        </html>`);
+      popup.document.close();
+    }
+
+    function generarPDFValuaciones() {
+      const popup = window.open('', '_blank');
+      if (!popup) {
+        window.alert('No se pudo abrir el informe. Permite las ventanas emergentes para generar el PDF.');
+        return;
+      }
+
+      const columnasRequeridas = ['Proyecto', 'Presupuesto', 'Anticipo', 'Avance', 'Monto Ejecutado', 'Monto Valuación'];
+      const columnasFaltantes = columnasRequeridas.filter((columna) => !valuaciones.columns.includes(columna));
+      if (columnasFaltantes.length) {
+        window.alert(`No se puede generar el informe. Faltan columnas en Valuaciones: ${columnasFaltantes.join(', ')}`);
+        return;
+      }
+
+      const proyectoIndex = valuaciones.columns.indexOf('Proyecto');
+      const filasDetalle = valuaciones.rows.filter((fila) => fila[proyectoIndex]);
+      const indiceColumna = (nombre) => valuaciones.columns.indexOf(nombre);
+      const numeroCelda = (fila, indice) => (
+        typeof fila[indice] === 'number' && Number.isFinite(fila[indice]) ? fila[indice] : 0
+      );
+      const sumarColumna = (nombre) => {
+        const indice = indiceColumna(nombre);
+        return filasDetalle.reduce((total, fila) => total + numeroCelda(fila, indice), 0);
+      };
+      const totalPresupuesto = sumarColumna('Presupuesto');
+      const totalEjecutado = sumarColumna('Monto Ejecutado');
+      const totalAnticipos = sumarColumna('Anticipo');
+      const abonoDisponible = indiceColumna('Abono') !== -1;
+      const saldoDisponible = indiceColumna('Saldo') !== -1;
+      const totalAbonos = abonoDisponible ? sumarColumna('Abono') : null;
+      const totalSaldo = saldoDisponible ? sumarColumna('Saldo') : null;
+      const avancePonderado = totalPresupuesto > 0
+        ? filasDetalle.reduce(
+          (total, fila) => total + numeroCelda(fila, indiceColumna('Presupuesto')) * numeroCelda(fila, indiceColumna('Avance')),
+          0,
+        ) / totalPresupuesto * 100
+        : 0;
+      const montoRestante = totalPresupuesto - totalEjecutado;
+      const formatoEntero = new Intl.NumberFormat('es-VE', { maximumFractionDigits: 0 });
+      const formatoPorcentaje = new Intl.NumberFormat('es-VE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      const formatoUSD = (monto) => `USD ${formatoEntero.format(monto)}`;
+
+      const fecha = new Intl.DateTimeFormat('es-VE', { dateStyle: 'long' }).format(new Date());
+      const logoUrl = new URL('./Logo%20Macroandes.png', window.location.href).href;
+      const saldoIndex = valuaciones.columns.indexOf('Saldo');
+      const filaTotal = obtenerFilaTotalSaldoValuaciones();
+      const encabezados = valuaciones.columns.map((columna) => `<th scope="col">${esc(columna)}</th>`).join('');
+      const detallePagos = [
+        `<span>Anticipos registrados: <strong>${formatoUSD(totalAnticipos)}</strong>.</span>`,
+        abonoDisponible
+          ? `<span>Abonos registrados: <strong>${formatoUSD(totalAbonos)}</strong>.</span>`
+          : '',
+        saldoDisponible
+          ? `<span>Saldo pendiente registrado: <strong>${formatoUSD(totalSaldo)}</strong>.</span>`
+          : '<span>El libro no contiene una columna de saldo pendiente.</span>',
+      ].filter(Boolean).join(' ');
+      const panorama = filasDetalle.length
+        ? `<p>En conjunto, las <strong>${formatoEntero.format(filasDetalle.length)} partidas</strong> contemplan un presupuesto total de <strong>${formatoUSD(totalPresupuesto)}</strong>, con un avance ponderado del <strong>${formatoPorcentaje.format(avancePonderado)}%</strong>, equivalente a <strong>${formatoUSD(totalEjecutado)}</strong> en trabajos ejecutados. ${detallePagos} El monto estimado para completar las actividades restantes es <strong>${formatoUSD(montoRestante)}</strong>.</p>`
+        : '<p>No hay partidas de valuación registradas para elaborar el panorama general.</p>';
+      const filas = valuaciones.rows.map((fila) => (
+        `<tr>${fila.map((valor, indice) => {
+          const contenido = formatearValorValuacion(valuaciones.columns[indice], valor);
+          const esTotalSaldo = fila === filaTotal && indice === saldoIndex;
+          const clase = typeof valor === 'number' ? ' class="numeric"' : '';
+          return `<td${clase}>${esTotalSaldo ? `<strong>${contenido}</strong>` : contenido}</td>`;
+        }).join('')}</tr>`
+      )).join('');
+      const contenidoTabla = filas || `<tr><td class="empty-row" colspan="${Math.max(valuaciones.columns.length, 1)}">No hay registros de valuaciones.</td></tr>`;
+
+      popup.document.open();
+      popup.document.write(`<!DOCTYPE html>
+        <html lang="es">
+        <head>
+          <meta charset="UTF-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          <title>Informe de Valuaciones - ${nombrePortafolioHTML} | Inversora Macroandes</title>
+          <style>
+            * { box-sizing: border-box; }
+            body { max-width: 1180px; margin: 0 auto; padding: 28px 32px; color: #27332d; background: #fff; font: 14px/1.5 Arial, sans-serif; }
+            .report-actions { display: flex; justify-content: flex-end; margin-bottom: 18px; }
+            .print-button { padding: 9px 14px; border: 1px solid #176b4d; border-radius: 5px; color: #fff; background: #176b4d; cursor: pointer; font: inherit; font-weight: 700; }
+            .header { display: flex; align-items: center; gap: 18px; margin-bottom: 22px; padding: 0 0 16px; border-bottom: 3px solid #176b4d; }
+            .logo { width: 76px; height: 84px; flex: 0 0 76px; object-fit: contain; }
+            .company { margin: 0 0 9px; color: #176b4d; font-size: 16px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; }
+            h1 { margin: 0; color: #202923; font-size: 32px; line-height: 1.2; }
+            .subtitle { margin: 7px 0 0; color: #59665d; font-size: 15px; }
+            .scope { margin: 0 0 22px; padding: 12px 14px; border-left: 3px solid #176b4d; color: #405047; background: #f1f6f2; }
+            .scope strong { color: #176b4d; }
+            .client-letter { margin: 0 0 22px; color: #405047; }
+            .client-letter p { margin: 0 0 10px; }
+            .client-letter .greeting { color: #2b3830; font-weight: 700; }
+            .client-letter strong { color: #27332d; }
+            .section-title { margin: 0 0 11px; color: #2b3830; font-size: 20px; }
+            .table-wrap { overflow-x: auto; }
+            table { width: 100%; border-collapse: collapse; table-layout: auto; }
+            th { padding: 10px 8px; border: 1px solid #dfe6df; color: #fff; background: #176b4d; font-size: 11px; text-align: left; }
+            td { padding: 9px 8px; border: 1px solid #dfe6df; color: #405047; font-size: 11px; overflow-wrap: anywhere; }
+            tbody tr:nth-child(even) { background: #f6f9f6; }
+            td.numeric { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+            td.numeric strong { color: #176b4d; }
+            .empty-row { padding: 18px; color: #68756c; text-align: center; }
+            .footer { margin-top: 20px; padding-top: 9px; border-top: 1px solid #dfe6df; color: #68756c; font-size: 10px; }
+            @page { size: landscape; margin: 14mm; }
+            @media print {
+              * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+              body { max-width: none; padding: 0; }
+              .report-actions { display: none; }
+              .table-wrap { overflow: visible; }
+              table { font-size: 9pt; }
+              th, td { padding: 2.2mm 2mm; font-size: 9pt; }
+              thead { display: table-header-group; }
+              tr { break-inside: avoid; page-break-inside: avoid; }
+            }
+          </style>
+        </head>
+        <body>
+          <div class="report-actions"><button class="print-button" type="button" onclick="window.print()">Imprimir / Guardar como PDF</button></div>
+          <header class="header">
+            <img class="logo" src="${logoUrl}" alt="Logo de Inversora Macroandes">
+            <div><p class="company">Inversora Macroandes</p>
+              <h1>Informe de Valuaciones</h1>
+              <p class="subtitle">${nombrePortafolioHTML} · Fecha de emisión: ${fecha}</p>
+            </div>
+          </header>
+          <p class="scope"><strong>Descripción:</strong> Este informe reúne la información registrada en la hoja “Valuaciones” del libro de control. Los campos de abono y saldo se incluyen cuando están disponibles en el Excel.</p>
+          <section class="client-letter">
+            <p class="greeting">Estimado cliente,</p>
+            <p>Agradecemos sinceramente la confianza depositada en <strong>Inversora Macroandes</strong> para el desarrollo de los <strong>${nombrePortafolioHTML}</strong>. A continuación, compartimos un resumen claro y cordial del avance y del estado financiero de cada obra con fecha de corte al <strong>${fecha}</strong>, para acompañar su informe de valuaciones:</p>
+            <h2 class="section-title">Panorama general de las obras</h2>
+            ${panorama}
+          </section>
+          <h2 class="section-title">Detalle de valuaciones</h2>
+          <div class="table-wrap">
+            <table aria-label="Detalle de valuaciones por proyecto">
+              <thead><tr>${encabezados}</tr></thead>
+              <tbody>${contenidoTabla}</tbody>
+            </table>
+          </div>
+          <footer class="footer">Fuente: hoja “Valuaciones” del libro de control de ${nombrePortafolioHTML}. Informe emitido el ${fecha}.</footer>
+        <\/body>
+        </html>`);
+      popup.document.close();
+    }
+
+    function renderizarTabla() {
+      const filtrados = proyectosFiltrados();
+      const totalesFiltrados = filtrados.reduce((sum, item) => ({
+        budget: sum.budget + (Number(item.budget) || 0),
+        due: sum.due + (Number(item.due) || 0)
+      }), { budget: 0, due: 0 });
+      document.getElementById('total-budget').textContent = dinero(totalesFiltrados.budget);
+      document.getElementById('total-due').textContent = dinero(totalesFiltrados.due);
+      rows.innerHTML = filtrados.map((item) => {
+        const originalIndex = proyectos.indexOf(item);
+        return `<tr>
+          <td class="project-cell"><button class="project-link" type="button" data-open="${originalIndex}">${esc(item.name)}</button><div class="project-folder">${esc(item.folder)}</div></td>
+          <td><span class="pill ${statusClass(item.status)}">${esc(item.status)}</span></td>
+          <td>${barra(item.physical)}</td>
+          <td>${barra(item.financial, true)}</td>
+          <td class="amount">${dinero(item.budget)}</td>
+          <td class="amount">${dinero(item.paid)}</td>
+          <td class="muted-amount">${dinero(item.due)}</td>
+          <td><span class="pill pill--cronograma">${esc(item.schedule)}</span></td>
+          <td><button class="files-button" type="button" data-open="${originalIndex}" aria-label="Abrir ${item.files.length} archivos de ${esc(item.name)}">▧ ${item.files.length}</button></td>
+        </tr>`;
+      }).join('');
+      document.getElementById('result-count').textContent = filtrados.length;
+      document.getElementById('empty-state').classList.toggle('visible', filtrados.length === 0);
+      rows.querySelectorAll('[data-open]').forEach((button) => button.addEventListener('click', () => abrirProyecto(proyectos[Number(button.dataset.open)])));
+    }
+
+    function renderizarArchivos(files) {
+      if (!files.length) return '<div class="no-files">No hay archivos vinculados a este proyecto.</div>';
+      const images = files.filter((file) => file.type === 'image');
+      const docs = files.filter((file) => file.type !== 'image');
+      const imageLinks = images.map((file) => `<a class="photo" href="${esc(file.url)}" target="_blank" rel="noopener" aria-label="Abrir foto: ${esc(file.name)}"><img src="${esc(file.url)}" alt="${esc(file.name)}" loading="lazy"></a>`).join('');
+      const documentLinks = docs.map((file) => `<a class="file-item" href="${esc(file.url)}" target="_blank" rel="noopener"><span class="file-icon">PDF</span><span class="file-name">${esc(file.name)}</span><span class="file-open" aria-hidden="true">↗</span></a>`).join('');
+      return `${documentLinks ? `<div class="file-list">${documentLinks}</div>` : ''}${imageLinks ? `<div class="photo-grid">${imageLinks}</div>` : ''}`;
+    }
+
+    function abrirProyecto(item) {
+      if (!item) return;
+      document.getElementById('drawer-content').innerHTML = `
+        <div class="drawer-top"><div><p class="drawer-kicker">Detalle del proyecto</p><h2 id="drawer-title">${esc(item.name)}</h2></div><button class="close-button" type="button" id="close-drawer" aria-label="Cerrar detalle">×</button></div>
+        <div class="drawer-status"><span class="pill ${statusClass(item.status)}">${esc(item.status)}</span><span class="pill pill--cronograma">${esc(item.schedule)}</span></div>
+        <div class="detail-grid"><div class="detail-stat"><span>Presupuesto</span><strong>${dinero(item.budget)}</strong></div><div class="detail-stat"><span>Desembolsado</span><strong>${dinero(item.paid)}</strong></div><div class="detail-stat"><span>Por pagar</span><strong>${dinero(item.due)}</strong></div></div>
+        <div class="section-title">Avance de obra</div>
+        <div class="detail-progress"><div><div class="progress-top"><span>Avance físico</span><strong>${percent(item.physical)}</strong></div><div class="progress-track" role="progressbar" aria-valuenow="${item.physical}" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" style="width:${Math.max(0, Math.min(100, item.physical))}%"></div></div></div><div><div class="progress-top"><span>Avance financiero</span><strong>${percent(item.financial)}</strong></div><div class="progress-track" role="progressbar" aria-valuenow="${item.financial}" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill financial" style="width:${Math.max(0, Math.min(100, item.financial))}%"></div></div></div></div>
+        <div class="section-title">Documentos y fotos <span class="section-count">${item.files.length} archivos</span></div>
+        ${renderizarArchivos(item.files)}`;
+      drawer.classList.add('open');
+      overlay.classList.add('open');
+      drawer.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('drawer-open');
+      document.getElementById('close-drawer').focus();
+      document.getElementById('close-drawer').addEventListener('click', cerrarDrawer);
+    }
+
+    function cerrarDrawer() {
+      drawer.classList.remove('open');
+      overlay.classList.remove('open');
+      drawer.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('drawer-open');
+    }
+
+    document.querySelectorAll('[data-filter]').forEach((button) => button.addEventListener('click', () => {
+      filtroActivo = button.dataset.filter;
+      document.querySelectorAll('[data-filter]').forEach((tab) => tab.classList.toggle('active', tab === button));
+      renderizarTabla();
+    }));
+    search.addEventListener('input', renderizarTabla);
+    document.getElementById('generate-pdf').addEventListener('click', generarPDF);
+    document.getElementById('generate-valuations-pdf').addEventListener('click', generarPDFValuaciones);
+    overlay.addEventListener('click', cerrarDrawer);
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') cerrarDrawer(); });
+
+    actualizarResumen();
+    renderizarTabla();
+    renderizarValuaciones();
+  </script>
+</body>
+</html>
