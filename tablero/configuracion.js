@@ -1,3 +1,3 @@
 window.TABLERO_CONFIG = {
-  cliente: "El Vergel"
+  cliente: "VISTA A LA MONTAÑA"
 };
