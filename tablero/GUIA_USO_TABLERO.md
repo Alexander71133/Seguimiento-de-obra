@@ -17,7 +17,7 @@ La hoja **Tabla de Control** alimenta el resumen de obras y sus archivos. La hoj
 
 En **Archivos**, indique el nombre de una subcarpeta que exista dentro de la carpeta de Dropbox indicada arriba. Si la carpeta no existe, el tablero se genera sin adjuntos y muestra un aviso.
 
-Las tarjetas superiores presentan el presupuesto total, el monto total por pagar y la cantidad de proyectos por estado.
+Las tarjetas superiores presentan el presupuesto total, el monto desembolsado en las obras en curso, el monto total por pagar y la cantidad de proyectos por estado. El monto desembolsado suma los desembolsos de todas las obras en curso que coincidan con los filtros y la búsqueda aplicados.
 
 ## Consultar proyectos
 
