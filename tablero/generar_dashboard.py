@@ -23,6 +23,14 @@ OUTPUT_PATH = BASE_DIR / "proyectos.js"
 VALUACIONES_PATH = BASE_DIR / "valuaciones.js"
 HTML_PATH = BASE_DIR / "index.html"
 
+
+def clave_orden_archivo(nombre):
+    return tuple(
+        (0, int(parte)) if parte.isdigit() else (1, parte.casefold())
+        for parte in re.split(r"(\d+)", nombre)
+    )
+
+
 def porcentaje(valor):
     if pd.isna(valor):
         return 0.0
@@ -151,7 +159,7 @@ def generar():
                 carpeta_salida = ASSET_DIR / carpeta_archivos
                 carpeta_salida.mkdir(parents=True, exist_ok=True)
                 for archivo in sorted(
-                    origen.iterdir(), key=lambda item: item.name.casefold()
+                    origen.iterdir(), key=lambda item: clave_orden_archivo(item.name)
                 ):
                     if not archivo.is_file() or archivo.suffix.lower() not in {
                         ".pdf",
