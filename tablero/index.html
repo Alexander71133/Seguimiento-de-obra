@@ -43,7 +43,7 @@
     .nav-count { margin-left: auto; color: #8b968e; font-size: 11px; }
     .valuation-total-card { margin: 13px 7px 0; padding: 11px; border: 1px solid #dfe8df; border-radius: 6px; background: #f7faf7; }
     .valuation-total-label { margin: 0; color: #748078; font-size: 10px; font-weight: 600; }
-    .valuation-total-value { display: block; margin-top: 5px; color: var(--green); font: 800 17px "Manrope", sans-serif; white-space: nowrap; }
+    .valuation-total-value { display: block; margin-top: 5px; overflow: hidden; color: var(--green); font: 800 17px "Manrope", sans-serif; white-space: nowrap; }
     .sidebar-footer { margin-top: auto; border-top: 1px solid var(--line); padding: 15px 10px 0; color: #879189; font-size: 10px; line-height: 1.6; }
     .main { min-height: 100vh; margin-left: 238px; }
     .topbar { height: 58px; display: flex; align-items: center; justify-content: space-between; padding: 0 36px; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.8); }
@@ -62,11 +62,11 @@
     .subtitle { margin: 7px 0 0; color: var(--muted); font-size: 12px; }
     .updated { color: #7e8981; font-size: 10px; white-space: nowrap; }
     .stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-bottom: 21px; }
-    .stat { min-height: 101px; padding: 17px 18px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); box-shadow: 0 2px 8px rgba(35,54,42,.025); }
-    .stat-label { color: #758078; font-size: 11px; font-weight: 600; }
-    .stat-value { margin-top: 10px; font: 800 22px/1 "Manrope", sans-serif; letter-spacing: 0; }
-    .stat-note { margin-top: 7px; color: #8b958e; font-size: 10px; }
-    .stat-mark { float: right; width: 27px; height: 27px; display: grid; place-items: center; border-radius: 6px; color: var(--green); background: var(--green-soft); font-size: 14px; }
+    .stat { position: relative; min-height: 111px; display: grid; grid-template-rows: auto 1fr auto; padding: 17px 18px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); box-shadow: 0 2px 8px rgba(35,54,42,.025); }
+    .stat-label { min-width: 0; padding-right: 34px; color: #758078; font-size: 11px; font-weight: 600; }
+    .stat-value { width: 100%; min-width: 0; display: grid; place-items: center; overflow: hidden; font: 800 22px/1 "Manrope", sans-serif; letter-spacing: 0; text-align: center; white-space: nowrap; }
+    .stat-note { color: #8b958e; font-size: 10px; line-height: 1.3; }
+    .stat-mark { position: absolute; top: 17px; right: 18px; width: 27px; height: 27px; display: grid; place-items: center; border-radius: 6px; color: var(--green); background: var(--green-soft); font-size: 14px; }
     .board { overflow: hidden; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); box-shadow: var(--shadow); }
     .valuation-board { margin-top: 21px; }
     .board-head { min-height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 12px 18px; border-bottom: 1px solid var(--line); }
@@ -194,7 +194,7 @@
       <a class="nav-item" href="#valuaciones"><span class="nav-glyph" aria-hidden="true">▤</span>Valuaciones Pendientes</a>
       <div class="valuation-total-card" role="status" aria-live="polite">
         <p class="valuation-total-label">Saldo por Valuaciones</p>
-        <strong class="valuation-total-value" id="valuation-total-pending">—</strong>
+        <strong class="valuation-total-value" data-fit-value id="valuation-total-pending">—</strong>
       </div>
       <div class="sidebar-footer">INFORME DE OBRAS<br>Dpto. de Sistemas</div>
     </aside>
@@ -207,17 +207,17 @@
 
       <main class="content" id="resumen">
         <section class="page-heading">
-          <div><p class="eyebrow">Inversora Macroandes · Informe de obras</p><h1 id="client-name-heading">Proyectos Cliente</h1><p class="subtitle">Seguimiento de avance y presupuesto (Actualización de datos: 15/12/2026 14:00).</p></div>
+          <div><p class="eyebrow">Inversora Macroandes · Informe de obras</p><h1 id="client-name-heading">Proyectos Cliente</h1><p class="subtitle">Seguimiento de avance y presupuesto (Actualización de datos: 15/12/2026 14:31).</p></div>
           <div class="heading-actions"><div class="updated" id="update-date"></div><button class="pdf-button" id="generate-pdf" type="button">Generar resumen de obras en curso PDF</button></div>
         </section>
 
         <section class="stats" aria-label="Resumen del portafolio">
-          <article class="stat"><span class="stat-mark" aria-hidden="true">▤</span><div class="stat-label">Presupuesto total</div><div class="stat-value" id="total-budget">—</div><div class="stat-note">Presupuesto aprobado</div></article>
-          <article class="stat"><span class="stat-mark" aria-hidden="true">↗</span><div class="stat-label">Monto total desembolsado</div><div class="stat-value" id="total-paid">—</div><div class="stat-note">Obras en curso</div></article>
-          <article class="stat"><span class="stat-mark" aria-hidden="true">◷</span><div class="stat-label">Monto total por pagar</div><div class="stat-value" id="total-due">—</div><div class="stat-note">Saldo pendiente del portafolio</div></article>
-          <article class="stat"><span class="stat-mark" aria-hidden="true">↗</span><div class="stat-label">En curso</div><div class="stat-value" id="active-count">—</div><div class="stat-note">Proyectos con trabajos activos</div></article>
-          <article class="stat"><span class="stat-mark" aria-hidden="true">✓</span><div class="stat-label">Listos</div><div class="stat-value" id="ready-count">—</div><div class="stat-note">Proyectos finalizados</div></article>
-          <article class="stat"><span class="stat-mark" aria-hidden="true">⌕</span><div class="stat-label">En estudio</div><div class="stat-value" id="study-count">—</div><div class="stat-note">Proyectos en etapa de estudio</div></article>
+          <article class="stat"><span class="stat-mark" aria-hidden="true">▤</span><div class="stat-label">Presupuesto</div><div class="stat-value" data-fit-value data-fit-group="cards" id="total-budget">—</div><div class="stat-note">Presupuesto aprobado</div></article>
+          <article class="stat"><span class="stat-mark" aria-hidden="true">↗</span><div class="stat-label">Desembolsado</div><div class="stat-value" data-fit-value data-fit-group="cards" id="total-paid">—</div><div class="stat-note">Obras en curso</div></article>
+          <article class="stat"><span class="stat-mark" aria-hidden="true">◷</span><div class="stat-label">Por pagar</div><div class="stat-value" data-fit-value data-fit-group="cards" id="total-due">—</div><div class="stat-note">Saldo pendiente</div></article>
+          <article class="stat"><span class="stat-mark" aria-hidden="true">↗</span><div class="stat-label">En curso</div><div class="stat-value" data-fit-value data-fit-group="cards" id="active-count">—</div><div class="stat-note">Proyectos activos</div></article>
+          <article class="stat"><span class="stat-mark" aria-hidden="true">✓</span><div class="stat-label">Listos</div><div class="stat-value" data-fit-value data-fit-group="cards" id="ready-count">—</div><div class="stat-note">Proyectos finalizados</div></article>
+          <article class="stat"><span class="stat-mark" aria-hidden="true">⌕</span><div class="stat-label">En estudio</div><div class="stat-value" data-fit-value data-fit-group="cards" id="study-count">—</div><div class="stat-note">Proyectos en estudio</div></article>
         </section>
 
         <section class="board" id="proyectos" aria-label="Tablero de proyectos">
@@ -301,6 +301,30 @@
 
     function dinero(value) { return moneda.format(Number(value) || 0); }
     function percent(value) { return `${porcentajeFmt.format(Number(value) || 0)}%`; }
+
+    function ajustarCifrasTarjetas() {
+      const grupos = new Map();
+      document.querySelectorAll('[data-fit-value]').forEach((elemento) => {
+        const nombreGrupo = elemento.dataset.fitGroup || elemento.id;
+        if (!grupos.has(nombreGrupo)) grupos.set(nombreGrupo, []);
+        grupos.get(nombreGrupo).push(elemento);
+      });
+
+      grupos.forEach((elementos) => {
+        const tamanoInicial = elementos[0].classList.contains('valuation-total-value') ? 17 : 22;
+        let tamano = tamanoInicial;
+        elementos.forEach((elemento) => elemento.style.fontSize = `${tamano}px`);
+
+        while (
+          tamano > 12 &&
+          elementos.some((elemento) => elemento.scrollWidth > elemento.clientWidth)
+        ) {
+          tamano -= 1;
+          elementos.forEach((elemento) => elemento.style.fontSize = `${tamano}px`);
+        }
+      });
+    }
+
     function statusClass(value) {
       if (value === 'Listo') return 'pill--listo';
       if (value === 'En Estudio') return 'pill--estudio';
@@ -319,6 +343,7 @@
       document.getElementById('study-count').textContent = proyectos.filter((item) => item.status === 'En Estudio').length;
       document.getElementById('nav-count').textContent = proyectos.length;
       document.getElementById('update-date').textContent = `${proyectos.length} proyectos · Datos del tablero de control`;
+      ajustarCifrasTarjetas();
     }
 
     function proyectosFiltrados() {
@@ -380,6 +405,7 @@
       document.getElementById('valuation-total-pending').textContent = totalSaldo === null
         ? 'No disponible'
         : `$ ${dolaresValuacionFmt.format(totalSaldo)}`;
+      ajustarCifrasTarjetas();
     }
 
     function generarPDF() {
@@ -710,6 +736,7 @@
       document.getElementById('result-count').textContent = filtrados.length;
       document.getElementById('empty-state').classList.toggle('visible', filtrados.length === 0);
       rows.querySelectorAll('[data-open]').forEach((button) => button.addEventListener('click', () => abrirProyecto(proyectos[Number(button.dataset.open)])));
+      ajustarCifrasTarjetas();
     }
 
     function renderizarArchivos(files) {
@@ -760,6 +787,8 @@
     actualizarResumen();
     renderizarTabla();
     renderizarValuaciones();
+    document.fonts.ready.then(ajustarCifrasTarjetas);
+    window.addEventListener('resize', ajustarCifrasTarjetas);
   </script>
 </body>
 </html>
